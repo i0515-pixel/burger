@@ -112,10 +112,18 @@
                 </button>
 
                 <!-- 힌트(잠깐 보기) 버튼 -->
-                <button id="btn-peek" onclick="peekAllCards()" class="bg-amber-500 hover:bg-amber-600 active:scale-95 transition text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow flex items-center gap-1">
-                    <span>👀</span>
-                    <span>엿보기 (<span id="peek-count">2</span>)</span>
-                </button>
+                <div class="flex items-center bg-amber-600 rounded-lg shadow overflow-hidden border border-amber-400">
+                    <button onclick="adjustPeekCount(-1)" class="px-1.5 py-1 hover:bg-amber-700 active:bg-amber-800 text-white font-black text-xs transition" title="엿보기 횟수 줄이기">
+                        -
+                    </button>
+                    <button id="btn-peek" onclick="peekAllCards()" class="bg-amber-500 hover:bg-amber-600 active:scale-95 transition text-white px-2 py-1 text-xs font-bold flex items-center gap-1">
+                        <span>👀</span>
+                        <span>엿보기 (<span id="peek-count">2</span>)</span>
+                    </button>
+                    <button onclick="adjustPeekCount(1)" class="px-1.5 py-1 hover:bg-amber-700 active:bg-amber-800 text-white font-black text-xs transition" title="엿보기 횟수 늘리기">
+                        +
+                    </button>
+                </div>
 
                 <!-- 새 게임 버튼 -->
                 <button onclick="resetGame()" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow">
@@ -383,6 +391,7 @@
             turn: 1, // 1 or 2 (2인 모드용)
             scores: { single: 0, p1: 0, p2: 0 },
             attempts: 0,
+            defaultPeeks: 2, // 사용자가 설정한 기본 엿보기 횟수
             peeksLeft: 2,
             isLocked: false, // 애니메이션 중 클릭 방지
             soundEnabled: true,
@@ -495,7 +504,7 @@
             gameState.scores = { single: 0, p1: 0, p2: 0 };
             gameState.attempts = 0;
             gameState.turn = 1;
-            gameState.peeksLeft = 2;
+            gameState.peeksLeft = gameState.defaultPeeks;
             gameState.isLocked = false;
             gameState.currentFlippedIndices = [];
             gameState.selectedRecipeIdx = 0;
@@ -633,8 +642,16 @@
         }
 
         /**
-         * 9. 힌트 기능: 모든 타일 2초간 엿보기
+         * 9. 힌트 기능: 모든 타일 2초간 엿보기 및 횟수 조절
          */
+        function adjustPeekCount(delta) {
+            if (gameState.isLocked) return;
+            const nextCount = Math.max(0, Math.min(20, gameState.peeksLeft + delta));
+            gameState.peeksLeft = nextCount;
+            gameState.defaultPeeks = nextCount; // 새 게임 시에도 유지되도록 저장
+            updateUI();
+        }
+
         function peekAllCards() {
             if (gameState.isLocked || gameState.peeksLeft <= 0) return;
 
